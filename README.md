@@ -29,22 +29,6 @@ The game shows you a photo and asks you to identify which family member it is. Y
 2. **Double-click `index.html`** - the game will open in your web browser
 3. **Start playing immediately!** No installation or internet required
 
-### For Family Members Adding New Photos
-
-#### Adding New Family Members
-1. **Create a new folder** in the `images/` directory with the person's name
-2. **Add photos** to that folder (supports: .jpg, .jpeg, .png, .gif, .bmp, .webp)
-3. **Update the game** by running one of these:
-
-
-
-#### How the Update Process Works
-The `generate-html-data.js` script:
-1. **Scans** the `images/` directory for new folders and photos
-2. **Generates** the game data automatically
-3. **Embeds** everything into `index.html` (CSS, JavaScript, and image data)
-4. **Creates** a completely standalone game file
-
 ## 🎮 Game Features
 
 - **Hebrew RTL Support**: Full right-to-left text support for Hebrew names

@@ -1,3 +1,0 @@
-;/*FB_PKG_DELIM*/
-
-__d("AdsDataAtomDebugger",["URI"],(function(a,b,c,d,e,f){"use strict";var g=["type","actionType"],h,i={shouldLog:!!new(h||b("URI"))(window.location.href).getQueryData().dispatcherevents,toggleLogging:function(){i.shouldLog=!i.shouldLog},isLogging:function(){return i.shouldLog},attach:function(a){a.register(function(a){a=a.action;if(a){console.timeStamp&&console.timeStamp(a.type);if(i.shouldLog){var b=a.type,c=a.actionType;a=babelHelpers.objectWithoutPropertiesLoose(a,g);console.groupCollapsed(b||c,a);console.trace();console.groupEnd()}}})}};e.exports=i}),null);
