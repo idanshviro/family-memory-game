@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>משחק זיכרון משפחתי</title>
+<style>
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  margin: 0;
+  padding: 0;
+  color: #222;
+  direction: rtl;
+  text-align: center;
+  user-select: none;
+  min-height: 100vh;
+  transition: background 0.5s ease;
+}
+
+.screen {
+  padding: 20px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.hidden {
+  display: none !important;
+}
+
+h1, h2 {
+  margin-bottom: 20px;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+  color: white;
+}
+
+h1 {
+  font-size: 2.5rem;
+  margin-bottom: 30px;
+}
+
+.option-group {
+  margin-bottom: 25px;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 20px;
+  border-radius: 15px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+button {
+  font-size: 1.2rem;
+  margin: 0 10px 10px 10px;
+  padding: 15px 25px;
+  border-radius: 15px;
+  border: none;
+  cursor: pointer;
+  background: linear-gradient(45deg, #1976d2, #42a5f5);
+  color: white;
+  transition: all 0.3s ease;
+  min-width: 160px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+button:disabled {
+  background: linear-gradient(45deg, #a0a0a0, #c0c0c0);
+  cursor: default;
+  transform: none;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(-1px);
+  transition: transform 0.1s;
+}
+
+.difficulty-btn, .question-count-btn {
+  background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+  transition: all 0.3s ease;
+}
+
+.difficulty-btn:hover, .question-count-btn:hover {
+  background: linear-gradient(45deg, #ee5a24, #ff6b6b);
+}
+
+.difficulty-btn.selected, .question-count-btn.selected {
+  background: linear-gradient(45deg, #4caf50, #66bb6a);
+  transform: scale(1.05);
+  box-shadow: 0 8px 25px rgba(76, 175, 80, 0.4);
+}
+
+#scoreboard {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.3rem;
+  margin-bottom: 15px;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 20px;
+  border-radius: 15px;
+  backdrop-filter: blur(10px);
+  color: white;
+  font-weight: bold;
+  gap: 20px;
+}
+
+#scoreboard > div {
+  flex: 1;
+  text-align: center;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+#scoreboard > div:first-child {
+  border-right: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+#scoreboard span {
+  display: block;
+  font-size: 1.5rem;
+  color: #4caf50;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+  margin-top: 5px;
+}
+
+#image-container {
+  max-width: 400px;
+  margin: 0 auto 20px auto;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  transition: transform 0.3s ease;
+}
+
+#image-container:hover {
+  transform: scale(1.02);
+}
+
+#image-container img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+#answers-container {
+  max-width: 600px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 15px;
+}
+
+.answer-btn {
+  flex: 1 1 40%;
+  min-width: 160px;
+  max-width: 45%;
+  padding: 20px;
+  font-size: 1.2rem;
+  border-radius: 15px;
+  background: linear-gradient(45deg, #1976d2, #42a5f5);
+  color: white;
+  user-select: none;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+.answer-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+}
+
+.answer-btn.correct {
+  background: linear-gradient(45deg, #4caf50, #66bb6a) !important;
+  animation: correctPulse 0.8s ease forwards;
+  transform: scale(1.05);
+}
+
+.answer-btn.wrong {
+  background: linear-gradient(45deg, #f44336, #ef5350) !important;
+  animation: wrongPulse 1.2s ease forwards, wrongShake 0.6s ease-in-out;
+  transform: scale(0.95);
+  border: 4px solid #d32f2f !important;
+  box-shadow: 0 0 30px #f44336, inset 0 0 20px rgba(255, 255, 255, 0.3) !important;
+  color: white !important;
+  font-weight: bold !important;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8) !important;
+  z-index: 10 !important;
+  position: relative !important;
+}
+
+@keyframes correctPulse {
+  0% { 
+    box-shadow: 0 0 20px #4caf50;
+    transform: scale(1.05);
+  }
+  50% { 
+    box-shadow: 0 0 40px #4caf50;
+    transform: scale(1.1);
+  }
+  100% { 
+    box-shadow: 0 0 20px #4caf50;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes wrongPulse {
+  0% { 
+    box-shadow: 0 0 20px #f44336, inset 0 0 20px rgba(255, 255, 255, 0.3);
+    transform: scale(0.95);
+    background: linear-gradient(45deg, #f44336, #ef5350);
+  }
+  25% { 
+    box-shadow: 0 0 50px #f44336, inset 0 0 30px rgba(255, 255, 255, 0.5);
+    transform: scale(0.9);
+    background: linear-gradient(45deg, #d32f2f, #f44336);
+  }
+  50% { 
+    box-shadow: 0 0 80px #f44336, inset 0 0 40px rgba(255, 255, 255, 0.7);
+    transform: scale(0.85);
+    background: linear-gradient(45deg, #b71c1c, #d32f2f);
+  }
+  75% { 
+    box-shadow: 0 0 50px #f44336, inset 0 0 30px rgba(255, 255, 255, 0.5);
+    transform: scale(0.9);
+    background: linear-gradient(45deg, #d32f2f, #f44336);
+  }
+  100% { 
+    box-shadow: 0 0 30px #f44336, inset 0 0 20px rgba(255, 255, 255, 0.3);
+    transform: scale(0.95);
+    background: linear-gradient(45deg, #f44336, #ef5350);
+  }
+}
+
+@keyframes wrongShake {
+  0%, 100% { transform: translateX(0) scale(0.95); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-5px) scale(0.95); }
+  20%, 40%, 60%, 80% { transform: translateX(5px) scale(0.95); }
+}
+
+#next-btn {
+  margin-top: 20px;
+  font-size: 1.3rem;
+  background: linear-gradient(45deg, #ff9800, #ffb74d);
+  animation: bounce 2s infinite;
+  padding: 18px 30px;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+#question-number {
+  font-size: 1.3rem;
+  margin-bottom: 15px;
+  color: white;
+  font-weight: bold;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 10px 20px;
+  border-radius: 25px;
+  backdrop-filter: blur(10px);
+}
+
+#best-scores-container {
+  max-width: 600px;
+  margin: 0 auto 25px auto;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 20px;
+  border-radius: 15px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+#best-scores {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 15px;
+}
+
+.best-score-item {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 15px;
+  padding: 15px 20px;
+  font-size: 1rem;
+  min-width: 160px;
+  user-select: none;
+  color: white;
+  font-weight: bold;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  transition: all 0.3s ease;
+}
+
+.best-score-item:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.3);
+}
+
+#new-high-score {
+  font-weight: bold;
+  color: #4caf50;
+  font-size: 1.5rem;
+  margin: 20px 0;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+  animation: glow 2s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+  from { text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+  to { text-shadow: 2px 2px 20px #4caf50, 2px 2px 30px #4caf50; }
+}
+
+.filter-group {
+  margin-bottom: 20px;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 20px;
+  border-radius: 15px;
+  backdrop-filter: blur(10px);
+}
+
+.filter-group label {
+  margin: 0 15px;
+  font-weight: bold;
+  color: white;
+}
+
+.filter-group select {
+  padding: 8px 15px;
+  border-radius: 10px;
+  border: none;
+  background: rgba(255, 255, 255, 0.9);
+  margin: 0 10px;
+  font-size: 1rem;
+}
+
+.progress-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 20px;
+  width: 100%;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+#progress-prev-btn {
+  font-size: 1.2rem;
+  background: linear-gradient(45deg, #ff9800, #ffb74d);
+  color: white;
+  border-radius: 15px;
+  padding: 15px 25px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+#progress-prev-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+  background: linear-gradient(45deg, #f57c00, #ff9800);
+}
+
+
+
+
+
+/* Chart containers */
+#last-scores-chart, #progress-chart {
+  background: white;
+  border-radius: 15px;
+  padding: 20px;
+  margin: 20px auto;
+  border: 2px solid rgba(0, 0, 0, 0.1);
+  max-width: 100%;
+  height: auto;
+  display: block;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  /* Force single row for 3 answers on mobile */
+  #answers-container.answers-3 {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+  }
+  
+  #answers-container.answers-3 .answer-btn {
+    flex: 1 1 auto !important;
+    max-width: none !important;
+  }
+  h1 {
+    font-size: 2rem;
+  }
+  
+  .screen {
+    padding: 15px;
+  }
+  
+  button {
+    min-width: 140px;
+    font-size: 1.1rem;
+    padding: 12px 20px;
+  }
+  
+  #answers-container {
+    flex-direction: row !important;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  
+  .answer-btn {
+    flex: 1 1 calc(33.333% - 7px) !important;
+    min-width: 120px;
+    max-width: calc(33.333% - 7px) !important;
+    padding: 15px;
+    font-size: 1rem;
+  }
+  
+  #scoreboard {
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .option-group {
+    padding: 15px;
+  }
+  
+  /* Responsive charts */
+  #last-scores-chart, #progress-chart {
+    width: 100% !important;
+    max-width: 600px !important;
+    height: auto !important;
+  }
+  
+  /* Responsive progress buttons */
+  .progress-buttons {
+    flex-direction: column;
+    gap: 15px;
+    max-width: 350px;
+  }
+  
+  .progress-buttons button {
+    width: 100%;
+    max-width: 300px;
+  }
+}
+
+@media (max-width: 480px) {
+  h1 {
+    font-size: 1.8rem;
+  }
+  
+  button {
+    min-width: 120px;
+    font-size: 1rem;
+    padding: 10px 15px;
+  }
+  
+  #image-container {
+    max-width: 300px;
+  }
+  
+  /* Responsive charts for very small screens */
+  #last-scores-chart, #progress-chart {
+    width: 100% !important;
+    max-width: 500px !important;
+    height: auto !important;
+  }
+  
+  /* Responsive progress buttons for very small screens */
+  .progress-buttons {
+    flex-direction: column;
+    gap: 10px;
+    max-width: 250px;
+  }
+  
+  .progress-buttons button {
+    width: 100%;
+    max-width: 200px;
+    font-size: 1rem;
+    padding: 12px 20px;
+  }
+  
+  /* Special layout for 3 answers on mobile - single row */
+  #answers-container.answers-3 {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+  }
+  
+  #answers-container.answers-3 .answer-btn {
+    flex: 1 1 auto !important;
+    min-width: 100px !important;
+    max-width: none !important;
+    padding: 12px 8px;
+    font-size: 0.9rem;
+  }
+  
+  /* Special layout for 4 answers on mobile - 2x2 grid */
+  #answers-container.answers-4 {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  
+  #answers-container.answers-4 .answer-btn {
+    flex: 1 1 calc(50% - 4px);
+    min-width: 120px;
+    max-width: calc(50% - 4px);
+    padding: 12px 8px;
+    font-size: 0.9rem;
+  }
+}
+
+/* Smooth transitions for screen changes */
+.screen {
+  opacity: 1;
+  transition: opacity 0.5s ease;
+}
+
+/* Force mobile layout for answer buttons */
+@media (max-width: 768px) {
+  #answers-container.answers-3 {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+  
+  #answers-container.answers-3 .answer-btn {
+    flex: 1 1 auto !important;
+    min-width: 100px !important;
+    max-width: none !important;
+    width: auto !important;
+    display: inline-block !important;
+    float: none !important;
+  }
+}
+
+/* Additional mobile override for very small screens */
+@media (max-width: 480px) {
+  #answers-container.answers-3 {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 5px !important;
+  }
+  
+  #answers-container.answers-3 .answer-btn {
+    flex: 1 1 auto !important;
+    min-width: 80px !important;
+    max-width: none !important;
+    width: auto !important;
+    padding: 10px 5px !important;
+    font-size: 0.8rem !important;
+  }
+}
+
+.screen.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Loading animation for images */
+#image-container img {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+#image-container img[src] {
+  opacity: 1;
+}
+
+/* Critical override for answer button layout */
+body #answers-container.answers-3 {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+body #answers-container.answers-3 .answer-btn {
+  flex: 1 1 auto !important;
+  min-width: 100px !important;
+  max-width: none !important;
+  width: auto !important;
+  display: inline-block !important;
+  float: none !important;
+}
+
+/* Popup Modal Styles */
+.popup-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  backdrop-filter: blur(5px);
+  pointer-events: auto;
+}
+
+.popup-modal.hidden {
+  display: none !important;
+}
+
+.popup-content {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 20px;
+  padding: 0;
+  max-width: 500px;
+  width: 90%;
+  max-height: 80vh;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  animation: popupSlideIn 0.3s ease-out;
+}
+
+@keyframes popupSlideIn {
+  from {
+    transform: translateY(-50px) scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.popup-header {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.popup-header h3 {
+  margin: 0;
+  color: white;
+  font-size: 2.2rem;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+  text-align: center;
+  flex: 1;
+}
+
+
+
+.popup-body {
+  padding: 30px;
+  text-align: center;
+}
+
+.popup-image-container {
+  margin-bottom: 25px;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.popup-image-container img {
+  width: 100%;
+  height: auto;
+  max-height: 300px;
+  object-fit: cover;
+  display: block;
+}
+
+.popup-info {
+  color: white;
+}
+
+.popup-info p {
+  margin: 10px 0;
+  font-size: 1.1rem;
+}
+
+.correct-answer-text {
+  font-size: 1.3rem !important;
+  font-weight: bold;
+  color: #4caf50;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+  background: rgba(255, 255, 255, 0.1);
+  padding: 15px;
+  border-radius: 10px;
+  border: 2px solid rgba(76, 175, 80, 0.3);
+}
+
+.popup-footer {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  text-align: center;
+}
+
+.continue-btn {
+  background: linear-gradient(45deg, #4caf50, #66bb6a);
+  color: white;
+  border: none;
+  padding: 15px 30px;
+  border-radius: 15px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  position: relative;
+  z-index: 1001;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+
+.continue-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+  background: linear-gradient(45deg, #45a049, #5cb85c);
+}
+
+.continue-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* Responsive popup */
+@media (max-width: 768px) {
+  .popup-content {
+    width: 95%;
+    max-height: 90vh;
+  }
+  
+  .popup-header h3 {
+    font-size: 1.3rem;
+  }
+  
+  .popup-body {
+    padding: 20px;
+  }
+  
+  .popup-image-container img {
+    max-height: 250px;
+  }
+}
+
+
+</style>
+</head>
+<body>
+
+<div id="start-screen" class="screen">
+  <h1>משחק זיכרון משפחתי 🧠🎉</h1>
+
+  <div class="option-group">
+    <h2>דרגת קושי</h2>
+    <button class="difficulty-btn" data-difficulty="3">😎 בינוני (3 תשובות)</button>
+    <button class="difficulty-btn" data-difficulty="4">🧠 קשה (4 תשובות)</button>
+  </div>
+
+  <div class="option-group">
+    <h2>כמה שאלות?</h2>
+    <button class="question-count-btn" data-count="10">10 שאלות</button>
+    <button class="question-count-btn" data-count="20">20 שאלות</button>
+    <button class="question-count-btn" data-count="40">40 שאלות</button>
+  </div>
+
+  <div id="best-scores-container">
+    <h2>השיאים שלך 📊</h2>
+    <div id="best-scores"></div>
+  </div>
+
+  <button id="start-game-btn" disabled>▶️ התחל משחק</button>
+  <button id="progress-btn">📈 טבלת התקדמות</button>
+</div>
+
+<div id="game-screen" class="screen hidden">
+  <div id="scoreboard">
+    <div>ניקוד: <span id="current-score">0</span></div>
+    <div>השיא במצב זה: <span id="best-score">0</span></div>
+  </div>
+  <div id="question-number"></div>
+  <div id="image-container"></div>
+  <div id="answers-container"></div>
+  <button id="next-btn" class="hidden">הבא ➡️</button>
+</div>
+
+<div id="end-screen" class="screen hidden">
+  <h1>🎉 המשחק נגמר! 🎉</h1>
+      <h1>הניקוד שלך: <span id="final-score"></span></h1>
+  <p id="new-high-score" class="hidden">👏 שיא חדש! 👏</p>
+
+  <canvas id="last-scores-chart" width="700" height="360"></canvas>
+
+  <button id="play-again-btn">🔄 שחק שוב</button>
+  <button id="end-progress-btn">📈 טבלת התקדמות</button>
+</div>
+
+<div id="progress-screen" class="screen hidden">
+  <h2>טבלת התקדמות</h2>
+  <div class="filter-group">
+    <label for="filter-difficulty">בחר דרגת קושי:</label>
+    <select id="filter-difficulty">
+      <option value="all">הכל</option>
+      <option value="3">😎 בינוני</option>
+      <option value="4">🧠 קשה</option>
+    </select>
+
+    <label for="filter-count">בחר מספר שאלות:</label>
+    <select id="filter-count">
+      <option value="all">הכל</option>
+      <option value="10">10</option>
+      <option value="20">20</option>
+      <option value="40">40</option>
+    </select>
+  </div>
+
+  <canvas id="progress-chart" width="400" height="200"></canvas>
+  
+  <div class="progress-buttons">
+    <button id="progress-prev-btn" class="prev-btn">⬅️ הקודם</button>
+  </div>
+</div>
+
+<!-- Wrong Answer Popup Modal -->
+<div id="wrong-answer-popup" class="popup-modal hidden">
+  <div class="popup-content">
+    <div class="popup-header">
+      <h3>❌ תשובה שגויה!</h3>
+    </div>
+    <div class="popup-body">
+      <div class="popup-image-container">
+        <img id="popup-image" src="" alt="תמונה של התשובה הנכונה">
+      </div>
+      <div class="popup-info">
+        <p><strong>התשובה הנכונה היא:</strong></p>
+        <p id="popup-correct-answer" class="correct-answer-text"></p>
+      </div>
+    </div>
+    <div class="popup-footer">
+      <button id="continue-game-btn" class="continue-btn">המשך למשחק ➡️</button>
+    </div>
+  </div>
+</div>
+
+<audio id="sound-correct" src="sounds/correct.mp3"></audio>
+<audio id="sound-wrong" src="sounds/wrong.mp3"></audio>
+
+<script src="js/chart.min.js"></script>
+<script>
+// Auto-generated foldersData - DO NOT EDIT MANUALLY
+// Generated on: 2025-08-12T04:47:16.130Z
+// Run 'node generate-html-data.js' to regenerate
+
+const foldersData = {
+  "אגם הבת של רן (נכדה)": [
+    "images/אגם הבת של רן (נכדה)/1.jpg",
+    "images/אגם הבת של רן (נכדה)/2.jpg"
+  ],
+  "אורן (בן שלך)": [
+    "images/אורן (בן שלך)/1.jpg",
+    "images/אורן (בן שלך)/3.jpg",
+    "images/אורן (בן שלך)/4.jpg",
+    "images/אורן (בן שלך)/5.jpg"
+  ],
+  "איימי הבת של קורל (נינה)": [
+    "images/איימי הבת של קורל (נינה)/1.jpg",
+    "images/איימי הבת של קורל (נינה)/2.jpeg"
+  ],
+  "יהונתן הבן של עידן (נין שלך)": [
+    "images/יהונתן הבן של עידן (נין שלך)/1.jpg",
+    "images/יהונתן הבן של עידן (נין שלך)/2.jpg",
+    "images/יהונתן הבן של עידן (נין שלך)/3.jpg",
+    "images/יהונתן הבן של עידן (נין שלך)/4.jpg"
+  ],
+  "יהלי הבת של קורן (נינה)": [
+    "images/יהלי הבת של קורן (נינה)/1.jpg",
+    "images/יהלי הבת של קורן (נינה)/2.jpeg",
+    "images/יהלי הבת של קורן (נינה)/3.jpg"
+  ],
+  "כרמלה (אישתך)": [
+    "images/כרמלה (אישתך)/1.jpg",
+    "images/כרמלה (אישתך)/2.jpeg",
+    "images/כרמלה (אישתך)/3.jpg",
+    "images/כרמלה (אישתך)/4.jpg",
+    "images/כרמלה (אישתך)/5.jpeg"
+  ],
+  "ליאור הבת של שרונה (נכדה)": [
+    "images/ליאור הבת של שרונה (נכדה)/1.jpg",
+    "images/ליאור הבת של שרונה (נכדה)/2.jpg",
+    "images/ליאור הבת של שרונה (נכדה)/3.jpg",
+    "images/ליאור הבת של שרונה (נכדה)/4.jpg"
+  ],
+  "ליעד הבן של אורן (נכד)": [
+    "images/ליעד הבן של אורן (נכד)/1.jpg",
+    "images/ליעד הבן של אורן (נכד)/2.jpg",
+    "images/ליעד הבן של אורן (נכד)/4.jpg",
+    "images/ליעד הבן של אורן (נכד)/5.jpg"
+  ],
+  "עדן הבת של רן (נכדה)": [
+    "images/עדן הבת של רן (נכדה)/1.jpg",
+    "images/עדן הבת של רן (נכדה)/2.jpg",
+    "images/עדן הבת של רן (נכדה)/4.jpg"
+  ],
+  "עומר הבן של רן (נכד)": [
+    "images/עומר הבן של רן (נכד)/1.png"
+  ],
+  "עידן הבן של אורן (נכד)": [
+    "images/עידן הבן של אורן (נכד)/1.jpg",
+    "images/עידן הבן של אורן (נכד)/2.jpg",
+    "images/עידן הבן של אורן (נכד)/3.jpg",
+    "images/עידן הבן של אורן (נכד)/4.jpg",
+    "images/עידן הבן של אורן (נכד)/5.jpg"
+  ],
+  "קורל הבת של אורן (נכדה)": [
+    "images/קורל הבת של אורן (נכדה)/1.jpg",
+    "images/קורל הבת של אורן (נכדה)/2.jpg",
+    "images/קורל הבת של אורן (נכדה)/467628012_28538186435780290_2602664574474534415_n.jpg",
+    "images/קורל הבת של אורן (נכדה)/495447452_30551129974485916_8235150388348836853_n.jpg"
+  ],
+  "קרן אישתו של עידן": [
+    "images/קרן אישתו של עידן/1.JPG",
+    "images/קרן אישתו של עידן/2.jpg",
+    "images/קרן אישתו של עידן/3.jpeg"
+  ],
+  "רוני הבת של שרונה (נכדה)": [
+    "images/רוני הבת של שרונה (נכדה)/1.jpg",
+    "images/רוני הבת של שרונה (נכדה)/2.jpg",
+    "images/רוני הבת של שרונה (נכדה)/3.png"
+  ],
+  "רן (בן שלך)": [
+    "images/רן (בן שלך)/1.jpg",
+    "images/רן (בן שלך)/2.jpg",
+    "images/רן (בן שלך)/3.jpg"
+  ],
+  "שיר הבת של שרונה (נכדה)": [
+    "images/שיר הבת של שרונה (נכדה)/1.jpg",
+    "images/שיר הבת של שרונה (נכדה)/2.jpg",
+    "images/שיר הבת של שרונה (נכדה)/3.jpg",
+    "images/שיר הבת של שרונה (נכדה)/4.jpg"
+  ],
+  "שירלי אישתו של אורן": [
+    "images/שירלי אישתו של אורן/1.jpg",
+    "images/שירלי אישתו של אורן/2.jpg",
+    "images/שירלי אישתו של אורן/4.jpg",
+    "images/שירלי אישתו של אורן/5.jpeg",
+    "images/שירלי אישתו של אורן/6.jpeg"
+  ],
+  "שרונה (בת שלך)": [
+    "images/שרונה (בת שלך)/1.jpg",
+    "images/שרונה (בת שלך)/2.jpg",
+    "images/שרונה (בת שלך)/3.jpg",
+    "images/שרונה (בת שלך)/4.jpg"
+  ]
+};
+const personNames = Object.keys(foldersData);
+
+// Export for use in other files
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { foldersData, personNames };
+}
+</script>
+<script>
+"use strict";
+
+const startScreen = document.getElementById("start-screen");
+const gameScreen = document.getElementById("game-screen");
+const endScreen = document.getElementById("end-screen");
+const progressScreen = document.getElementById("progress-screen");
+
+const difficultyButtons = document.querySelectorAll(".difficulty-btn");
+const questionCountButtons = document.querySelectorAll(".question-count-btn");
+const startGameBtn = document.getElementById("start-game-btn");
+const progressBtn = document.getElementById("progress-btn");
+const endProgressBtn = document.getElementById("end-progress-btn");
+const progressBackBtn = document.getElementById("progress-back-btn");
+
+const currentScoreSpan = document.getElementById("current-score");
+const bestScoreSpan = document.getElementById("best-score");
+const questionNumberDiv = document.getElementById("question-number");
+const imageContainer = document.getElementById("image-container");
+const answersContainer = document.getElementById("answers-container");
+const nextBtn = document.getElementById("next-btn");
+
+const finalScoreSpan = document.getElementById("final-score");
+const newHighScoreMsg = document.getElementById("new-high-score");
+
+let lastScoresChartCtx = null;
+let progressChartCtx = null;
+
+const soundCorrect = document.getElementById("sound-correct");
+const soundWrong = document.getElementById("sound-wrong");
+
+// Use the foldersData and personNames from the HTML file
+let difficulty = null;
+let questionCount = null;
+let questions = [];
+let currentQuestionIndex = 0;
+let currentScore = 0;
+let bestScores = {}; // loaded from file
+let currentModeKey = "";
+
+let lastScores = []; // loaded from file
+let scoresFileName = "memory-game-scores.json"; // single file for all scores
+
+// foldersData and personNames are loaded from the HTML file above
+
+function shuffleArray(array) {
+  return array.sort(() => Math.random() - 0.5);
+}
+
+function createQuestions() {
+  questions = [];
+  
+  // Create a pool of all available images to ensure no repetition
+  let allImages = [];
+  for (const person in foldersData) {
+    for (const img of foldersData[person]) {
+      allImages.push({ person, img });
+    }
+  }
+  
+  // Shuffle the pool
+  allImages = shuffleArray(allImages);
+  
+  // Take the first questionCount images (or all if questionCount > total images)
+  const maxQuestions = Math.min(questionCount, allImages.length);
+  questions = allImages.slice(0, maxQuestions);
+  
+  // If we don't have enough unique images, we'll need to allow some repetition
+  // but try to minimize it by using different images from the same person when possible
+  if (questions.length < questionCount) {
+    console.log(`Warning: Only ${questions.length} unique images available for ${questionCount} questions. Some repetition may occur.`);
+    
+    // Fill remaining questions with random selections, trying to avoid immediate repetition
+    for (let i = questions.length; i < questionCount; i++) {
+      let person = personNames[Math.floor(Math.random() * personNames.length)];
+      let imgs = foldersData[person];
+      let img = imgs[Math.floor(Math.random() * imgs.length)];
+      
+      // Try to avoid using the same image twice in a row
+      if (questions.length > 0 && questions[questions.length - 1].img === img) {
+        // If this image was just used, try to pick a different one
+        let availableImgs = imgs.filter(imgPath => imgPath !== img);
+        if (availableImgs.length > 0) {
+          img = availableImgs[Math.floor(Math.random() * availableImgs.length)];
+        }
+      }
+      
+      questions.push({ person, img });
+    }
+  }
+}
+
+function updateBestScoresUI() {
+  const container = document.getElementById("best-scores");
+  container.innerHTML = "";
+  if (Object.keys(bestScores).length === 0) {
+    container.textContent = "אין שיאים עדיין";
+    return;
+  }
+  for (const key in bestScores) {
+    const [diff, count] = key.split("_");
+    const diffText = diff === "3" ? "😎 בינוני" : "🧠 קשה";
+    const div = document.createElement("div");
+    div.className = "best-score-item";
+    div.textContent = `${diffText} / ${count} שאלות: ${bestScores[key]}`;
+    container.appendChild(div);
+  }
+}
+
+function saveBestScore(score) {
+  const currentBest = bestScores[currentModeKey] || 0;
+  if (score > currentBest) {
+    bestScores[currentModeKey] = score;
+    saveScoresToFile(); // Save to file instead of browser
+    return true;
+  }
+  return false;
+}
+
+function loadBestScores() {
+  // Load from file instead of browser
+  loadScoresFromFile();
+}
+
+function saveLastScore(score) {
+  // Save last 20 scores for current mode
+  if (!lastScores) lastScores = [];
+  lastScores.push({ score, date: new Date().toISOString() });
+  if (lastScores.length > 20) lastScores.shift(); // keep max 20
+  saveScoresToFile(); // Save to file instead of browser
+}
+
+function loadLastScores() {
+  // Already loaded from file in loadBestScores()
+  if (!lastScores) lastScores = [];
+}
+
+function setupStartScreenListeners() {
+  difficultyButtons.forEach((btn) =>
+    btn.addEventListener("click", () => {
+      difficultyButtons.forEach((b) => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      difficulty = parseInt(btn.dataset.difficulty, 10);
+      checkStartEnabled();
+    })
+  );
+  questionCountButtons.forEach((btn) =>
+    btn.addEventListener("click", () => {
+      questionCountButtons.forEach((b) => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      questionCount = parseInt(btn.dataset.count, 10);
+      checkStartEnabled();
+    })
+  );
+
+  startGameBtn.addEventListener("click", () => {
+    if (!difficulty || !questionCount) return;
+    startGame();
+  });
+
+  progressBtn.addEventListener("click", () => {
+    showProgressScreen();
+  });
+
+  endProgressBtn.addEventListener("click", () => {
+    showProgressScreen();
+  });
+}
+
+// Add play again button functionality
+document.getElementById("play-again-btn").addEventListener("click", () => {
+  endScreen.classList.add("hidden");
+  startScreen.classList.remove("hidden");
+  // Reset selections
+  difficultyButtons.forEach(btn => btn.classList.remove("selected"));
+  questionCountButtons.forEach(btn => btn.classList.remove("selected"));
+  difficulty = null;
+  questionCount = null;
+  checkStartEnabled();
+});
+
+function checkStartEnabled() {
+  startGameBtn.disabled = !(difficulty && questionCount);
+}
+
+function startGame() {
+  startScreen.classList.add("hidden");
+  gameScreen.classList.remove("hidden");
+  endScreen.classList.add("hidden");
+  progressScreen.classList.add("hidden");
+
+  currentScore = 0;
+  currentQuestionIndex = 0;
+  currentModeKey = `${difficulty}_${questionCount}`;
+  loadBestScores();
+  loadLastScores();
+
+  updateBestScoresUI();
+
+  bestScoreSpan.textContent = bestScores[currentModeKey] || 0;
+  currentScoreSpan.textContent = currentScore;
+
+  createQuestions();
+
+  showQuestion();
+}
+
+function showQuestion() {
+  if (currentQuestionIndex >= questionCount) {
+    endGame();
+    return;
+  }
+  questionNumberDiv.textContent = `שאלה ${currentQuestionIndex + 1} מתוך ${questionCount}`;
+
+  const q = questions[currentQuestionIndex];
+  
+  // Fix image path - ensure it exists and handle errors
+  const img = document.createElement('img');
+  img.src = q.img;
+  img.alt = `תמונה של ${q.person}`;
+  img.loading = "lazy";
+  img.onerror = function() {
+    this.style.display = 'none';
+    imageContainer.innerHTML = '<div style="color: white; font-size: 1.2rem; padding: 40px;">תמונה לא זמינה</div>';
+  };
+  imageContainer.innerHTML = '';
+  imageContainer.appendChild(img);
+
+  // Build answer options - ensure we get the right number of answers
+  let options = [q.person]; // Start with correct answer
+  let others = personNames.filter((p) => p !== q.person);
+  
+  // Shuffle and take the right number of wrong answers
+  others = shuffleArray(others);
+  const wrongAnswersNeeded = difficulty - 1; // difficulty is 3 or 4, so we need 2 or 3 wrong answers
+  const wrongAnswers = others.slice(0, wrongAnswersNeeded);
+  
+  // Combine correct + wrong answers and shuffle
+  options = [q.person, ...wrongAnswers];
+  options = shuffleArray(options);
+
+  answersContainer.innerHTML = "";
+  
+  // Add CSS class for answer layout
+  if (options.length === 4) {
+    answersContainer.className = "answers-4";
+  } else if (options.length === 3) {
+    answersContainer.className = "answers-3";
+  } else {
+    answersContainer.className = "";
+  }
+  
+  options.forEach((name) => {
+    const btn = document.createElement("button");
+    btn.className = "answer-btn";
+    btn.textContent = name;
+    btn.onclick = () => answerQuestion(name, btn);
+    answersContainer.appendChild(btn);
+  });
+
+  nextBtn.classList.add("hidden");
+}
+
+function answerQuestion(selected, btn) {
+  const correctPerson = questions[currentQuestionIndex].person;
+
+  if (selected === correctPerson) {
+    btn.classList.add("correct");
+    currentScore++;
+    currentScoreSpan.textContent = currentScore;
+    soundCorrect.currentTime = 0;
+    soundCorrect.play();
+    
+    // Show next button immediately for correct answers
+    bestScoreSpan.textContent = bestScores[currentModeKey] || 0;
+    nextBtn.classList.remove("hidden");
+  } else {
+    btn.classList.add("wrong");
+    soundWrong.currentTime = 0;
+    soundWrong.play();
+    
+    // Highlight correct answer
+    Array.from(answersContainer.children).forEach((b) => {
+      if (b.textContent === correctPerson) {
+        b.classList.add("correct");
+      }
+    });
+    
+    // Show wrong answer popup
+    showWrongAnswerPopup(correctPerson);
+  }
+  
+  // Add a small delay before disabling buttons to ensure visual feedback is visible
+  setTimeout(() => {
+    // Disable all buttons after answering
+    Array.from(answersContainer.children).forEach((b) => (b.disabled = true));
+  }, 100);
+}
+
+nextBtn.addEventListener("click", () => {
+  currentQuestionIndex++;
+  showQuestion();
+});
+
+function endGame() {
+  gameScreen.classList.add("hidden");
+  endScreen.classList.remove("hidden");
+
+  finalScoreSpan.textContent = currentScore;
+  let isNewHigh = saveBestScore(currentScore);
+  if (isNewHigh) {
+    newHighScoreMsg.classList.remove("hidden");
+    createConfetti();
+  } else {
+    newHighScoreMsg.classList.add("hidden");
+  }
+
+  saveLastScore(currentScore);
+  loadLastScores();
+  showLastScoresChart();
+  
+  // Scores are automatically saved to file during gameplay
+  // No need for additional export - already handled by saveScoresToFile()
+}
+
+function showLastScoresChart() {
+  if (!lastScoresChartCtx) {
+    console.error("Chart context not initialized");
+    return;
+  }
+  
+  const ctx = lastScoresChartCtx;
+  const canvas = document.getElementById("last-scores-chart");
+  
+  if (!canvas) {
+    console.error("Canvas element not found");
+    return;
+  }
+  
+  // Clear previous chart
+  if (window.lastScoresChart) {
+    window.lastScoresChart.destroy();
+  }
+
+  if (lastScores.length === 0) {
+    canvas.style.display = "none";
+    return;
+  }
+
+  canvas.style.display = "block";
+  
+  try {
+    const labels = lastScores.slice(-5).map((_, i) => `משחק ${i + 1}`);
+    const data = lastScores.slice(-5).map(s => s.score);
+
+    window.lastScoresChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'ניקוד',
+          data: data,
+          borderColor: '#1976d2',
+          backgroundColor: 'rgba(25, 118, 210, 0.1)',
+          tension: 0.4,
+          fill: true
+        }]
+      },
+          options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: {
+        legend: {
+          display: false
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          max: Math.max(...data) + 2
+        }
+      }
+    }
+    });
+  } catch (error) {
+    console.error("Error creating last scores chart:", error);
+    canvas.style.display = "none";
+  }
+}
+
+function showProgressScreen() {
+  startScreen.classList.add("hidden");
+  gameScreen.classList.add("hidden");
+  endScreen.classList.add("hidden");
+  progressScreen.classList.remove("hidden");
+  
+  showProgressChart();
+}
+
+function showProgressChart() {
+  if (!progressChartCtx) {
+    console.error("Progress chart context not initialized");
+    return;
+  }
+  
+  const ctx = progressChartCtx;
+  const canvas = document.getElementById("progress-chart");
+  
+  if (!canvas) {
+    console.error("Progress canvas element not found");
+    return;
+  }
+  
+  // Clear previous chart
+  if (window.progressChart) {
+    window.progressChart.destroy();
+  }
+
+  try {
+    // Get all scores data
+    let allScores = [];
+    for (let key in localStorage) {
+      if (key.startsWith('lastScores_')) {
+        try {
+          const scores = JSON.parse(localStorage.getItem(key));
+          if (Array.isArray(scores)) {
+            allScores = allScores.concat(scores);
+          }
+        } catch (parseError) {
+          console.warn("Error parsing scores from localStorage:", parseError);
+        }
+      }
+    }
+
+    // Filter by selected options
+    const filterDiff = document.getElementById("filter-difficulty").value;
+    const filterCount = document.getElementById("filter-count").value;
+    
+    let filteredScores = allScores;
+    
+    if (filterDiff !== 'all') {
+      filteredScores = filteredScores.filter(s => {
+        const modeKey = Object.keys(localStorage).find(k => 
+          k.startsWith('lastScores_') && 
+          localStorage.getItem(k).includes(JSON.stringify(s))
+        );
+        return modeKey && modeKey.split('_')[1] === filterDiff;
+      });
+    }
+    
+    if (filterCount !== 'all') {
+      filteredScores = filteredScores.filter(s => {
+        const modeKey = Object.keys(localStorage).find(k => 
+          k.startsWith('lastScores_') && 
+          localStorage.getItem(k).includes(JSON.stringify(s))
+        );
+        return modeKey && modeKey.split('_')[2] === filterCount;
+      });
+    }
+
+    if (filteredScores.length === 0) {
+      canvas.style.display = "none";
+      return;
+    }
+
+    canvas.style.display = "block";
+
+    // Group by date (last 30 days)
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+    
+    const groupedScores = {};
+    filteredScores.forEach(score => {
+      if (score && score.date && score.score !== undefined) {
+        const date = new Date(score.date);
+        if (date >= thirtyDaysAgo) {
+          const dateStr = date.toLocaleDateString('he-IL');
+          if (!groupedScores[dateStr]) {
+            groupedScores[dateStr] = [];
+          }
+          groupedScores[dateStr].push(score.score);
+        }
+      }
+    });
+
+    const labels = Object.keys(groupedScores).sort();
+    const data = labels.map(date => {
+      const scores = groupedScores[date];
+      return scores.reduce((a, b) => a + b, 0) / scores.length; // Average score per day
+    });
+
+    window.progressChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'ניקוד ממוצע',
+          data: data,
+          borderColor: '#4caf50',
+          backgroundColor: 'rgba(76, 175, 80, 0.1)',
+          tension: 0.4,
+          fill: true
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+          legend: {
+            display: false
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true
+          }
+        }
+      }
+    });
+  } catch (error) {
+    console.error("Error creating progress chart:", error);
+    canvas.style.display = "none";
+  }
+}
+
+function showWrongAnswerPopup(correctPerson) {
+  // Get the exact same image that was shown in the question
+  const currentQuestion = questions[currentQuestionIndex];
+  const questionImage = currentQuestion.img;
+  
+  // Update popup content with the same image from the question
+  document.getElementById('popup-image').src = questionImage;
+  document.getElementById('popup-image').alt = `תמונה של ${correctPerson}`;
+  document.getElementById('popup-correct-answer').textContent = correctPerson;
+  
+  // Show popup
+  const popup = document.getElementById('wrong-answer-popup');
+  popup.classList.remove('hidden');
+  
+  // Disable the next button until popup is closed
+  nextBtn.classList.add('hidden');
+}
+
+function hideWrongAnswerPopup() {
+  document.getElementById('wrong-answer-popup').classList.add('hidden');
+  
+  // Move to the next question
+  currentQuestionIndex++;
+  showQuestion();
+}
+
+function goToMainPage() {
+  // Hide all screens
+  startScreen.classList.add("hidden");
+  gameScreen.classList.add("hidden");
+  endScreen.classList.add("hidden");
+  progressScreen.classList.add("hidden");
+  
+  // Show main start screen
+  startScreen.classList.remove("hidden");
+}
+
+
+
+
+
+function saveScoresToFile() {
+  try {
+    // Prepare all scores data
+    const scoresData = {
+      bestScores: bestScores,
+      lastScores: {
+        [currentModeKey]: lastScores
+      },
+      lastUpdated: new Date().toISOString(),
+      gameVersion: "1.0"
+    };
+    
+    // Save to browser's IndexedDB for persistent storage
+    saveToIndexedDB(scoresData);
+    
+    console.log('Scores automatically saved to persistent storage');
+  } catch (error) {
+    console.error("Error saving scores:", error);
+  }
+}
+
+function loadScoresFromFile() {
+  // Load from IndexedDB persistent storage
+  loadFromIndexedDB();
+}
+
+// IndexedDB functions for persistent storage
+let db;
+
+function initIndexedDB() {
+  const request = indexedDB.open('MemoryGameDB', 1);
+  
+  request.onerror = function() {
+    console.error('Error opening IndexedDB');
+    // Fallback to fresh start
+    bestScores = {};
+    lastScores = [];
+  };
+  
+  request.onsuccess = function(event) {
+    db = event.target.result;
+    console.log('IndexedDB opened successfully');
+    // Load existing scores
+    loadFromIndexedDB();
+  };
+  
+  request.onupgradeneeded = function(event) {
+    db = event.target.result;
+    if (!db.objectStoreNames.contains('scores')) {
+      db.createObjectStore('scores', { keyPath: 'id' });
+    }
+  };
+}
+
+function saveToIndexedDB(scoresData) {
+  if (!db) {
+    console.error('IndexedDB not initialized');
+    return;
+  }
+  
+  const transaction = db.transaction(['scores'], 'readwrite');
+  const store = transaction.objectStore('scores');
+  
+  const request = store.put({
+    id: 'gameScores',
+    data: scoresData,
+    timestamp: Date.now()
+  });
+  
+  request.onsuccess = function() {
+    console.log('Scores saved to IndexedDB');
+  };
+  
+  request.onerror = function() {
+    console.error('Error saving to IndexedDB');
+  };
+}
+
+function loadFromIndexedDB() {
+  if (!db) {
+    console.error('IndexedDB not initialized');
+    bestScores = {};
+    lastScores = [];
+    return;
+  }
+  
+  const transaction = db.transaction(['scores'], 'readonly');
+  const store = transaction.objectStore('scores');
+  const request = store.get('gameScores');
+  
+  request.onsuccess = function(event) {
+    if (event.target.result) {
+      const scoresData = event.target.result.data;
+      bestScores = scoresData.bestScores || {};
+      lastScores = scoresData.lastScores[currentModeKey] || [];
+      console.log('Scores loaded from IndexedDB');
+      updateBestScoresUI();
+    } else {
+      console.log('No existing scores found, starting fresh');
+      bestScores = {};
+      lastScores = [];
+    }
+  };
+  
+  request.onerror = function() {
+    console.error('Error loading from IndexedDB');
+    bestScores = {};
+    lastScores = [];
+  };
+}
+
+function createConfetti() {
+  // Simple confetti effect
+  for (let i = 0; i < 50; i++) {
+    setTimeout(() => {
+      const confetti = document.createElement('div');
+      confetti.style.position = 'fixed';
+      confetti.style.left = Math.random() * 100 + 'vw';
+      confetti.style.top = '-10px';
+      confetti.style.width = '10px';
+      confetti.style.height = '10px';
+      confetti.style.backgroundColor = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'][Math.floor(Math.random() * 6)];
+      confetti.style.borderRadius = '50%';
+      confetti.style.pointerEvents = 'none';
+      confetti.style.zIndex = '1000';
+      confetti.style.animation = 'fall 3s linear forwards';
+      
+      document.body.appendChild(confetti);
+      
+      setTimeout(() => {
+        document.body.removeChild(confetti);
+      }, 3000);
+    }, i * 100);
+  }
+}
+
+// Add CSS animation for confetti
+const style = document.createElement('style');
+style.textContent = `
+  @keyframes fall {
+    to {
+      transform: translateY(100vh) rotate(360deg);
+    }
+  }
+`;
+document.head.appendChild(style);
+
+// Wait for DOM to be fully loaded before initializing
+document.addEventListener('DOMContentLoaded', function() {
+  // Initialize IndexedDB for persistent score storage
+  initIndexedDB();
+  
+  // Initialize chart contexts
+  try {
+    lastScoresChartCtx = document.getElementById("last-scores-chart").getContext("2d");
+    progressChartCtx = document.getElementById("progress-chart").getContext("2d");
+  } catch (error) {
+    console.error("Error initializing chart contexts:", error);
+  }
+  
+  // Setup event listeners
+  setupStartScreenListeners();
+
+  // Scores will be loaded automatically from IndexedDB
+  // No need to call loadBestScores() here anymore
+
+  // Setup progress screen filters
+  document.getElementById("filter-difficulty").addEventListener("change", showProgressChart);
+  document.getElementById("filter-count").addEventListener("change", showProgressChart);
+  
+  // Setup popup event listeners
+  document.getElementById("continue-game-btn").addEventListener("click", hideWrongAnswerPopup);
+  
+  // Setup progress screen buttons
+  document.getElementById("progress-prev-btn").addEventListener("click", goToMainPage);
+  
+  // Add export function to window for manual backup (optional)
+  window.exportScoresBackup = function() {
+    const scoresData = {
+      bestScores: bestScores,
+      lastScores: {},
+      exportDate: new Date().toISOString(),
+      gameVersion: "1.0"
+    };
+    
+    // Collect all lastScores data
+    for (const key in lastScores) {
+      if (lastScores[key] && Array.isArray(lastScores[key])) {
+        scoresData.lastScores[key] = lastScores[key];
+      }
+    }
+    
+    const dataStr = JSON.stringify(scoresData, null, 2);
+    const dataBlob = new Blob([dataStr], {type: 'application/json'});
+    const url = URL.createObjectURL(dataBlob);
+    
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `memory-game-backup-${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    
+    alert('גיבוי הציונים הורד בהצלחה!');
+  };
+  
+  // Set default settings: בינוני (Medium) with 20 questions
+  setTimeout(() => {
+    // Select medium difficulty (3 answers)
+    const mediumBtn = document.querySelector('.difficulty-btn[data-difficulty="3"]');
+    if (mediumBtn) {
+      mediumBtn.click();
+    }
+    
+    // Select 20 questions
+    const twentyQuestionsBtn = document.querySelector('.question-count-btn[data-count="20"]');
+    if (twentyQuestionsBtn) {
+      twentyQuestionsBtn.click();
+    }
+  }, 100);
+});
+
+
+</script>
+
+</body>
+</html>
